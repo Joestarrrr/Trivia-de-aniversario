@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Nuestra 2.ª Navidad & 15 Meses, mi niña hermosa</title>
+
+    <!-- Google Fonts: Quicksand (cálida y redondeada) + Dancing Script (romántica) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Variables de paleta clara, cálida, enamorada y navideña */
+        :root {
+            --bg-cream: #FFFDF9;
+            --bg-blush: #FCEEEB;
+            --card-white: rgba(255, 255, 255, 0.92);
+            --border-champagne: #EED6B5;
+            --accent-berry: #C84B59;
+            --accent-berry-dark: #A63A46;
+            --accent-sage: #6D8B74;
+            --accent-gold: #D4A373;
+            --text-cocoa: #4A3B32;
+            --text-muted: #7C6A5E;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Quicksand', sans-serif;
+            color: var(--text-cocoa);
+            background: linear-gradient(160deg, var(--bg-cream) 0%, #FFF7F4 48%, var(--bg-blush) 100%);
+            overflow-x: hidden;
+        }
+
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Canvas de fondo animado (nieve + corazones suaves) */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Canvas de confeti / celebraciones en primer plano */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Tarjeta principal glassmorphism sutil */
+        .glass-card {
+            background: var(--card-white);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-champagne);
+            border-radius: 24px;
+            box-shadow:
+                0 18px 40px -12px rgba(200, 75, 89, 0.12),
+                0 6px 16px -4px rgba(74, 59, 50, 0.06);
+        }
+
+        /* Animación flotante para íconos decorativos */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(4deg); }
+        }
+        .animate-float {
+            animation: floatSoft 3.8s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: floatSoft 4.4s ease-in-out 1.2s infinite;
+        }
+
+        /* Pulso suave para el botón principal */
+        @keyframes gentlePulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 10px 24px -6px rgba(200, 75, 89, 0.45);
+            }
+            50% {
+                transform: scale(1.03);
+                box-shadow: 0 14px 30px -4px rgba(200, 75, 89, 0.58);
+            }
+        }
+        .btn-pulse {
+            animation: gentlePulse 2.4s ease-in-out infinite;
+        }
+
+        /* Transición de pantallas (fade & slide) */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(18px) scale(0.98);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .screen.active {
+            display: block;
+        }
+        .screen.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Efecto shake suave al fallar */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-8px) rotate(-0.6deg); }
+            36% { transform: translateX(8px) rotate(0.6deg); }
+            54% { transform: translateX(-5px); }
+            72% { transform: translateX(5px); }
+            88% { transform: translateX(-2px); }
+        }
+        .shake {
+            animation: gentleShake 0.48s ease-in-out;
+        }
+
+        /* Opciones de respuesta */
+        .option-btn {
+            background: #FFFFFF;
+            border: 1.5px solid #F0DFCB;
+            border-radius: 18px;
+            color: var(--text-cocoa);
+            transition: all 0.22s ease;
+            box-shadow: 0 4px 12px -4px rgba(74, 59, 50, 0.06);
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-gold);
+            background: #FFF9F2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -6px rgba(212, 163, 115, 0.28);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .option-btn.correct {
+            background: #EFF6F0;
+            border-color: var(--accent-sage);
+            color: #2E4B35;
+        }
+        .option-btn.wrong {
+            background: #FDF1F2;
+            border-color: var(--accent-berry);
+            color: var(--accent-berry-dark);
+        }
+
+        /* Botón travieso que se escapa en la pregunta 7 */
+        #runaway-btn {
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        left 0.22s ease,
+                        top 0.22s ease;
+        }
+
+        /* Tickets dorados de recompensa */
+        .ticket-card {
+            position: relative;
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFF8EE 100%);
+            border: 1.8px dashed var(--accent-gold);
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .ticket-card:hover:not(.locked) {
+            transform: translateY(-3px);
+            border-style: solid;
+            box-shadow: 0 12px 26px -8px rgba(212, 163, 115, 0.42);
+        }
+        .ticket-card.selected {
+            border: 2px solid var(--accent-berry);
+            background: linear-gradient(145deg, #FFFDF9 0%, #FCEEEB 100%);
+            box-shadow: 0 16px 32px -10px rgba(200, 75, 89, 0.28);
+            transform: scale(1.02);
+        }
+        .ticket-card.locked {
+            opacity: 0.42;
+            filter: grayscale(0.45);
+            cursor: not-allowed;
+            transform: scale(0.97);
+        }
+
+        /* Sello animado "¡Elegido / Canjeado!" */
+        @keyframes stampIn {
+            0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+            65% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+        }
+        .stamp-badge {
+            animation: stampIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border: 2px solid var(--accent-berry);
+            color: var(--accent-berry);
+            background: rgba(255, 253, 249, 0.94);
+            box-shadow: 0 4px 12px rgba(200, 75, 89, 0.2);
+        }
+
+        /* Barra de progreso con corazón deslizante */
+        .progress-track {
+            background: rgba(238, 214, 181, 0.45);
+            border-radius: 999px;
+            height: 10px;
+            position: relative;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--accent-sage), var(--accent-gold), var(--accent-berry));
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .progress-heart {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 2px 5px rgba(200, 75, 89, 0.35));
+        }
+
+        /* Modal / mensaje emergente tierno */
+        @keyframes popUp {
+            0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop {
+            animation: popUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Corazones flotantes extra del abrazo virtual */
+        @keyframes floatUpHug {
+            0% {
+                transform: translateY(0) scale(0.6) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-105vh) scale(1.35) rotate(22deg);
+                opacity: 0;
+            }
+        }
+        .hug-heart {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 60;
+            animation: floatUpHug linear forwards;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center min-h-screen px-4 py-6 sm:py-10">
+
+    <!-- Canvas de nieve y corazones translúcidos de fondo -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Canvas de confeti y estrellas doradas -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Contenedor principal mobile-first -->
+    <main class="relative z-10 w-full max-w-md mx-auto">
+
+        <!-- Barra de progreso (solo visible durante la trivia) -->
+        <div id="progress-wrapper" class="hidden mb-4 px-2 transition-opacity duration-300">
+            <div class="flex justify-between items-center text-xs font-semibold mb-2" style="color: var(--text-muted);">
+                <span id="progress-label">Pregunta 1 de 7</span>
+                <span>15 meses • 2.ª Navidad</span>
+            </div>
+            <div class="progress-track">
+                <div id="progress-fill" class="progress-fill" style="width: 14%;"></div>
+                <span id="progress-heart" class="progress-heart text-lg" style="left: 14%;">💝</span>
+            </div>
+        </div>
+
+        <!-- Tarjeta principal -->
+        <div id="main-card" class="glass-card p-6 sm:p-8 relative overflow-hidden">
+
+            <!-- Brillo decorativo en las esquinas -->
+            <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full opacity-35 pointer-events-none"
+                 style="background: radial-gradient(circle, #EED6B5 0%, transparent 70%);"></div>
+            <div class="absolute -bottom-12 -left-12 w-32 h-32 rounded-full opacity-30 pointer-events-none"
+                 style="background: radial-gradient(circle, #C84B59 0%, transparent 70%);"></div>
+
+            <!-- ================= PANTALLA 1: INICIO ================= -->
+            <section id="screen-start" class="screen active visible text-center relative z-10">
+                <!-- Badge / contador -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide mb-6"
+                     style="background: rgba(109, 139, 116, 0.14); color: var(--accent-sage); border: 1px solid rgba(109, 139, 116, 0.3);">
+                    <span>15 meses juntos • 2.ª Navidad</span>
+                </div>
+
+                <!-- Título romántico -->
+                <h1 class="font-romantic text-4xl sm:text-[2.65rem] leading-tight mb-3" style="color: var(--accent-berry);">
+                    Nuestra 2.ª Navidad &amp; 15 Meses, mi niña hermosa
+                </h1>
+
+                <!-- Subtítulo -->
+                <p class="text-sm sm:text-base leading-relaxed mb-7 px-1" style="color: var(--text-muted);">
+                    Prepárate para un mini reto de nuestra historia. Si llegas al final, te espera un premio muejeje.
+                </p>
+
+                <!-- Botón principal con pulso suave -->
+                <button id="start-btn"
+                        type="button"
+                        class="btn-pulse w-full py-3.5 px-6 rounded-2xl text-white font-bold text-base tracking-wide transition active:scale-95 cursor-pointer"
+                        style="background: linear-gradient(135deg, #C84B59 0%, #B13E4B 100%);">
+                    Empezar trivia
+                </button>
+
+                <p class="text-[11px] mt-4 font-medium" style="color: #9E8A7E;">
+                    Hecho con mucho amor • Diciembre 2026
+                </p>
+            </section>
+
+            <!-- ================= PANTALLA 2: TRIVIA INTERACTIVA ================= -->
+            <section id="screen-quiz" class="screen relative z-10">
+                <!-- Categoría / etiqueta de la pregunta -->
+                <div class="flex items-center justify-between mb-3">
+                    <span id="q-tag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                          style="background: rgba(212, 163, 115, 0.16); color: #9C6F44;">
+                        ✨ Inicio
+                    </span>
+                    <span id="q-emoji" class="text-xl animate-float">🎄</span>
+                </div>
+
+                <!-- Texto de la pregunta -->
+                <h2 id="q-text" class="text-lg sm:text-xl font-bold leading-snug mb-5" style="color: var(--text-cocoa);">
+                    Cargando pregunta...
+                </h2>
+
+                <!-- Contenedor de opciones -->
+                <div id="options-container" class="flex flex-col gap-3 relative min-h-[210px]">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+
+                <!-- Feedback tierno o gracioso -->
+                <div id="feedback-box" class="hidden mt-4 p-4 rounded-2xl animate-pop">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-2xl leading-none">💖</span>
+                        <div class="flex-1">
+                            <p id="feedback-title" class="font-bold text-sm mb-0.5"></p>
+                            <p id="feedback-msg" class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-cocoa);"></p>
+                        </div>
+                    </div>
+                    <button id="next-btn"
+                            type="button"
+                            class="hidden mt-3 w-full py-2.5 px-4 rounded-xl text-white font-bold text-sm transition active:scale-95 cursor-pointer"
+                            style="background: linear-gradient(135deg, #6D8B74 0%, #58745F 100%); box-shadow: 0 6px 14px -4px rgba(109, 139, 116, 0.45);">
+                        Siguiente pregunta →
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= PANTALLA 3: RECOMPENSA FINAL ================= -->
+            <section id="screen-reward" class="screen relative z-10 text-center">
+                <!-- Sello superior -->
+                <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold mb-3"
+                     style="background: rgba(200, 75, 89, 0.12); color: var(--accent-berry);">
+                    <span>🎉</span>
+                    <span>¡Lo lograste, mi niña!</span>
+                </div>
+
+                <h2 class="font-romantic text-4xl leading-tight mb-2" style="color: var(--accent-berry);">
+                    Tu Vale Dulce
+                </h2>
+
+                <p class="text-xs sm:text-sm leading-relaxed mb-5 px-1" style="color: var(--text-muted);">
+                    Felices <strong>15 meses</strong> y feliz <strong>segunda Navidad juntos</strong>, mi niña hermosa. Gracias por cada risa, cada partida y por ser mi lugar favorito. Como premio, elige <strong>tu postre de chocolate favorito</strong>:
+                </p>
+
+                <!-- Lista de 4 tickets dorados (solo puede elegir 1) -->
+                <div id="tickets-grid" class="grid grid-cols-1 gap-3 text-left mb-4">
+                    <!-- Se renderiza con JS -->
+                </div>
+
+                <!-- Instrucción tras elegir -->
+                <div id="selection-note" class="hidden p-3.5 rounded-2xl mb-4 animate-pop"
+                     style="background: #FFF9F2; border: 1.5px solid var(--border-champagne);">
+                    <p class="text-xs sm:text-sm font-semibold" style="color: var(--text-cocoa);">
+                        📸 <strong>Tómale captura y envíamela</strong> para hacerlo realidad ✨
+                    </p>
+                    <button id="change-choice-btn"
+                            type="button"
+                            class="mt-2 text-xs font-bold underline cursor-pointer bg-transparent border-0"
+                            style="color: var(--accent-berry);">
+                        Cambiar elección
+                    </button>
+                </div>
+
+                <!-- Botón final: abrazo virtual -->
+                <button id="hug-btn"
+                        type="button"
+                        class="w-full py-3.5 px-5 rounded-2xl text-white font-bold text-sm sm:text-base transition active:scale-95 cursor-pointer shadow-lg"
+                        style="background: linear-gradient(135deg, #C84B59 0%, #D4A373 100%); box-shadow: 0 10px 24px -6px rgba(200, 75, 89, 0.4);">
+                    Enviar un abrazo virtual 🤍
+                </button>
+
+                <!-- Mensajito secreto al tocar el abrazo virtual -->
+                <div id="secret-msg" class="hidden mt-4 p-4 rounded-2xl animate-pop text-center"
+                     style="background: linear-gradient(145deg, #FFFDF9, #FCEEEB); border: 1.5px solid rgba(200, 75, 89, 0.25);">
+                    <p class="font-romantic text-2xl mb-1" style="color: var(--accent-berry);">
+                        Para mi niña hermosa
+                    </p>
+                    <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-cocoa);">
+                        Si pudiera pedir un solo deseo esta Navidad, sería seguir celebrando muchos meses, Navidades y antojos de chocolate a tu lado. Te quiero muchísimo, hoy y siempre. 💖🎄
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Pie minimalista -->
+        <p class="text-center text-[11px] mt-4 opacity-75" style="color: var(--text-muted);">
+            Con todo mi amor para ti • 1 año y 3 meses 💝
+        </p>
+    </main>
+
+    <script>
+        /* =========================================================
+           1. DATOS DE LA TRIVIA Y CUPONES (Fácil de editar)
+           ========================================================= */
+        const questions = [
+            {
+                tag: "✨ Inicio",
+                emoji: "💌",
+                text: "¿Cuál fue ese primer momento o detalle que nos hizo dar cuenta de que esto iba en serio?",
+                options: [
+                    "Nuestra primera conversación larga",
+                    "Una mirada en el momento justo",
+                    "Cuando compartimos risas sin parar",
+                    "Todas las anteriores porque desde el inicio fue especial"
+                ],
+                correctIndices: [3],
+                successMsg: "¡Exacto! Desde el primer momento todo fluyó tan bonito que era imposible no notarlo. 💖",
+                failMsg: "Casi, mi niña... piensa en que fue una mezcla mágica de todo eso. ¡Inténtalo de nuevo! 😊"
+            },
+            {
+                tag: "🎄 Segunda Navidad",
+                emoji: "🎅",
+                text: "Esta es nuestra segunda Navidad juntos. ¿Qué es lo que más me gusta hacer contigo en estas fechas?",
+                options: [
+                    "Abrazarte y pasarla juntos",
+                    "Comer algo rico mientras reímos",
+                    "Recordar todo lo que vivimos este año",
+                    "Literalmente cualquier plan si estás tú"
+                ],
+                correctIndices: [3],
+                successMsg: "¡Sí! No importa si salimos o nos quedamos en casa, mi plan favorito siempre eres tú. 🎄❤️",
+                failMsg: "Todo eso me encanta, pero hay una opción que lo resume todo. ¡Vuelve a intentarlo! ✨"
+            },
+            {
+                tag: "🎮 Recuerdo nuestro",
+                emoji: "🤣",
+                text: "En estos 15 meses, ¿cuál de estos momentos dirías que es más nuestro?",
+                options: [
+                    "Jugar juegos random en Roblox",
+                    "Esos ataques de risa de la nada",
+                    "Planear cosas juntos",
+                    "El clásico '¿y tú qué quieres hacer?'"
+                ],
+                correctIndices: [0],
+                successMsg: "¡Jajaja obvio! Esas partidas de juegos random en Roblox y las risas que nos sacan son oro puro contigo. 🎮💖",
+                failMsg: "Aunque también pasa... ¡hay uno muy icónico donde terminamos riendo en la pantalla! Prueba otra vez. 😉"
+            },
+            {
+                tag: "🫶 Personalidad",
+                emoji: "✨",
+                text: "Seamos honestos... ¿quién es el/la más detallista y quien siempre termina cediendo en un capricho?",
+                options: [
+                    "Yo, obviamente",
+                    "Tú, sin duda",
+                    "Empate técnico",
+                    "Los dos cuando se trata de consentirnos"
+                ],
+                correctIndices: [3],
+                successMsg: "¡Correcto! Somos el mejor equipo cuando se trata de consentirnos y hacernos felices. 🥰",
+                failMsg: "¡Epa! No nos echemos la culpa, aquí el verdadero truco es que ambos cedemos por amor. ¡Intenta de nuevo!"
+            },
+            {
+                tag: "💞 Sentimiento",
+                emoji: "🌟",
+                text: "Si tuvieras que resumir estos 456+ días a tu lado en una sola cosa, ¿cuál sería?",
+                options: [
+                    "Hacer payasadas con mi novio",
+                    "Días alegres e inesperados",
+                    "Mi lugar favorito",
+                    "Complicidad"
+                ],
+                correctIndices: [0, 1, 2],
+                customMessages: [
+                    "¡Jajaja sí! Hacer payasadas juntos es lo que hace que cada día contigo sea único. 🤣💖",
+                    "¡Totalmente! Contigo hasta el día más normal se vuelve alegre e inesperado. ✨",
+                    "Porque sin importar el día, estar contigo siempre se siente como volver a casa: mi lugar favorito. 🏡💖"
+                ],
+                failMsg: "Aunque también somos muy cómplices, ¡hay tres respuestas que resumen aún mejor estos 456+ días! Prueba otra. 😉"
+            },
+            {
+                tag: "🍫 Antojo clave",
+                emoji: "🍓",
+                text: "Pregunta clave para tu recompensa: si pudieras elegir un postre de chocolate ahora mismo, ¿qué te haría más feliz?",
+                options: [
+                    "Brownies calientitos",
+                    "Torta húmeda de chocolate",
+                    "Fresas con chocolate / fondue",
+                    "¡Un poquito de todo!"
+                ],
+                correctIndices: [0, 1, 2, 3],
+                customMessages: [
+                    "¡Uff, qué buen gusto! Brownies calientitos y tú... combinación perfecta. 🍫",
+                    "¡Clásico infalible! Una torta húmeda de chocolate nunca falla para consentir a mi niña. 🍰",
+                    "¡Súper romántico! Fresas bañadas en chocolate para celebrar estos 15 meses. 🍓",
+                    "¡Así me gusta! Nunca hay que conformarse cuando se trata de chocolate. ✨"
+                ]
+            },
+            {
+                tag: "💍 Última pregunta",
+                emoji: "💝",
+                text: "¿Aceptas seguir sumando Navidades, meses, risas y postres de chocolate conmigo, mi niña?",
+                options: [
+                    "¡Obvio que sí!",
+                    "Sí, mil veces sí"
+                ],
+                correctIndices: [0, 1],
+                hasRunawayButton: true,
+                successMsg: "¡Gracias por decir que sí! Ahora sí... ¡tu Vale Dulce está desbloqueado! 🎉🍫"
+            }
+        ];
+
+        const tickets = [
+            {
+                id: "torta",
+                emoji: "🍰",
+                title: "Torta húmeda de chocolate",
+                desc: "Esponjosa, intensa y deliciosa, perfecta para disfrutar juntos."
+            },
+            {
+                id: "brownies",
+                emoji: "🍫",
+                title: "Brownies recién hechos o con helado",
+                desc: "Calientitos por dentro, con bola de helado si te provoca."
+            },
+            {
+                id: "fresas",
+                emoji: "🍓",
+                title: "Fresas bañadas en chocolate / Fondue",
+                desc: "Un clásico romántico y dulce para celebrar nuestros 15 meses."
+            },
+            {
+                id: "libre",
+                emoji: "👑",
+                title: "Combo libre de chocolate",
+                desc: "El postre de chocolate exacto que tú elijas ese día."
+            }
+        ];
+
+        /* =========================================================
+           2. ESTADO DE LA APP Y REFERENCIAS DEL DOM
+           ========================================================= */
+        let currentQuestion = 0;
+        let answered = false;
+        let selectedTicketId = null;
+
+        const screenStart = document.getElementById("screen-start");
+        const screenQuiz = document.getElementById("screen-quiz");
+        const screenReward = document.getElementById("screen-reward");
+        const progressWrapper = document.getElementById("progress-wrapper");
+        const progressLabel = document.getElementById("progress-label");
+        const progressFill = document.getElementById("progress-fill");
+        const progressHeart = document.getElementById("progress-heart");
+        const mainCard = document.getElementById("main-card");
+
+        const qTag = document.getElementById("q-tag");
+        const qEmoji = document.getElementById("q-emoji");
+        const qText = document.getElementById("q-text");
+        const optionsContainer = document.getElementById("options-container");
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackIcon = document.getElementById("feedback-icon");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackMsg = document.getElementById("feedback-msg");
+        const nextBtn = document.getElementById("next-btn");
+
+        const ticketsGrid = document.getElementById("tickets-grid");
+        const selectionNote = document.getElementById("selection-note");
+        const changeChoiceBtn = document.getElementById("change-choice-btn");
+        const hugBtn = document.getElementById("hug-btn");
+        const secretMsg = document.getElementById("secret-msg");
+
+        /* =========================================================
+           3. TRANSICIONES ENTRE PANTALLAS
+           ========================================================= */
+        function switchScreen(fromEl, toEl) {
+            fromEl.classList.remove("visible");
+            setTimeout(() => {
+                fromEl.classList.remove("active");
+                toEl.classList.add("active");
+                // Reflow para activar la transición CSS
+                void toEl.offsetWidth;
+                toEl.classList.add("visible");
+            }, 320);
+        }
+
+        document.getElementById("start-btn").addEventListener("click", () => {
+            progressWrapper.classList.remove("hidden");
+            currentQuestion = 0;
+            renderQuestion();
+            switchScreen(screenStart, screenQuiz);
+        });
+
+        /* =========================================================
+           4. RENDERIZADO Y LÓGICA DE PREGUNTAS
+           ========================================================= */
+        function updateProgress() {
+            const total = questions.length;
+            const current = currentQuestion + 1;
+            const pct = Math.round((current / total) * 100);
+            progressLabel.textContent = `Pregunta ${current} de ${total}`;
+            progressFill.style.width = `${pct}%`;
+            progressHeart.style.left = `${pct}%`;
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            updateProgress();
+
+            qTag.textContent = q.tag;
+            qEmoji.textContent = q.emoji;
+            qText.textContent = q.text;
+            optionsContainer.innerHTML = "";
+            feedbackBox.classList.add("hidden");
+            nextBtn.classList.add("hidden");
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn w-full text-left px-4 py-3.5 font-semibold text-sm sm:text-base flex items-center gap-3 cursor-pointer";
+
+                const letter = String.fromCharCode(65 + idx);
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold"
+                          style="background: #FCEEEB; color: #C84B59;">${letter}</span>
+                    <span class="flex-1 leading-snug">${optText}</span>
+                `;
+
+                btn.addEventListener("click", () => handleAnswer(idx, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            // Botón divertido que se escapa en la pregunta 7
+            if (q.hasRunawayButton) {
+                const runawayWrap = document.createElement("div");
+                runawayWrap.className = "relative w-full h-12 mt-1 flex items-center justify-center";
+
+                const runawayBtn = document.createElement("button");
+                runawayBtn.id = "runaway-btn";
+                runawayBtn.type = "button";
+                runawayBtn.textContent = "Lo voy a pensar 🤔";
+                runawayBtn.className = "px-5 py-2 rounded-full text-xs font-bold border cursor-pointer shadow-sm";
+                runawayBtn.style.background = "#FFFFFF";
+                runawayBtn.style.borderColor = "#EED6B5";
+                runawayBtn.style.color = "#7C6A5E";
+
+                const moveButton = (e) => {
+                    if (e) e.preventDefault();
+                    if (answered) return;
+                    const maxX = 110;
+                    const maxY = 75;
+                    const randX = Math.floor(Math.random() * maxX * 2) - maxX;
+                    const randY = Math.floor(Math.random() * maxY * 2) - maxY;
+                    runawayBtn.style.transform = `translate(${randX}px, ${randY}px) rotate(${(randX / 15).toFixed(1)}deg)`;
+                };
+
+                runawayBtn.addEventListener("mouseenter", moveButton);
+                runawayBtn.addEventListener("touchstart", moveButton, { passive: false });
+                runawayBtn.addEventListener("click", moveButton);
+
+                runawayWrap.appendChild(runawayBtn);
+                optionsContainer.appendChild(runawayWrap);
+            }
+        }
+
+        function handleAnswer(idx, btn) {
+            if (answered) return;
+            const q = questions[currentQuestion];
+            const isCorrect = q.correctIndices.includes(idx);
+
+            if (isCorrect) {
+                answered = true;
+                btn.classList.add("correct");
+
+                // Desactivar los demás botones
+                const allBtns = optionsContainer.querySelectorAll("button.option-btn");
+                allBtns.forEach((b) => (b.disabled = true));
+                const runaway = document.getElementById("runaway-btn");
+                if (runaway) runaway.style.opacity = "0";
+
+                // Mostrar mensaje tierno
+                feedbackBox.style.background = "#EFF6F0";
+                feedbackBox.style.border = "1.5px solid #6D8B74";
+                feedbackIcon.textContent = "💖";
+                feedbackTitle.textContent = "¡Súper bien, mi niña!";
+                feedbackTitle.style.color = "#2E4B35";
+
+                if (q.customMessages && q.customMessages[idx]) {
+                    feedbackMsg.textContent = q.customMessages[idx];
+                } else {
+                    feedbackMsg.textContent = q.successMsg;
+                }
+
+                feedbackBox.classList.remove("hidden");
+                nextBtn.textContent = currentQuestion === questions.length - 1
+                    ? "Ver mi recompensa de chocolate 🍫"
+                    : "Siguiente pregunta →";
+                nextBtn.classList.remove("hidden");
+
+                // Explosión de confeti en corazones, estrellas y nieve
+                burstConfetti(42);
+            } else {
+                // Efecto shake suave en la tarjeta + mensaje gracioso/cariñoso
+                btn.classList.add("wrong");
+                mainCard.classList.remove("shake");
+                void mainCard.offsetWidth;
+                mainCard.classList.add("shake");
+
+                feedbackBox.style.background = "#FDF1F2";
+                feedbackBox.style.border = "1.5px solid rgba(200, 75, 89, 0.35)";
+                feedbackIcon.textContent = "😉";
+                feedbackTitle.textContent = "¡Uy, casi!";
+                feedbackTitle.style.color = "#A63A46";
+                feedbackMsg.textContent = q.failMsg;
+                feedbackBox.classList.remove("hidden");
+
+                setTimeout(() => btn.classList.remove("wrong"), 650);
+            }
+        }
+
+        nextBtn.addEventListener("click", () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                // Pequeña transición interna
+                screenQuiz.classList.remove("visible");
+                setTimeout(() => {
+                    renderQuestion();
+                    screenQuiz.classList.add("visible");
+                }, 260);
+            } else {
+                progressWrapper.classList.add("hidden");
+                renderTickets();
+                switchScreen(screenQuiz, screenReward);
+                // Gran celebración final
+                setTimeout(() => burstConfetti(110), 350);
+                setTimeout(() => burstConfetti(70), 900);
+            }
+        });
+
+        /* =========================================================
+           5. TICKETS DORADOS DE RECOMPENSA (Solo 1 favorita)
+           ========================================================= */
+        function renderTickets() {
+            ticketsGrid.innerHTML = "";
+            tickets.forEach((t) => {
+                const card = document.createElement("div");
+                const isSelected = selectedTicketId === t.id;
+                const isLocked = selectedTicketId !== null && !isSelected;
+
+                card.className = `ticket-card p-4 flex items-center gap-3.5 ${isSelected ? "selected" : ""} ${isLocked ? "locked" : ""}`;
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center text-2xl"
+                         style="background: ${isSelected ? "#FFFFFF" : "#FFF5E8"}; border: 1px solid #EED6B5;">
+                        ${t.emoji}
+                    </div>
+                    <div class="flex-1 pr-2">
+                        <h3 class="font-bold text-sm sm:text-base leading-tight" style="color: var(--text-cocoa);">${t.title}</h3>
+                        <p class="text-[11px] sm:text-xs leading-snug mt-0.5" style="color: var(--text-muted);">${t.desc}</p>
+                    </div>
+                    ${isSelected ? `<span class="stamp-badge absolute top-2 right-2 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider">¡Elegido!</span>` : ""}
+                `;
+
+                card.addEventListener("click", () => {
+                    if (selectedTicketId !== null) return;
+                    selectedTicketId = t.id;
+                    renderTickets();
+                    selectionNote.classList.remove("hidden");
+                    burstConfetti(65);
+                });
+
+                ticketsGrid.appendChild(card);
+            });
+        }
+
+        changeChoiceBtn.addEventListener("click", () => {
+            selectedTicketId = null;
+            selectionNote.classList.add("hidden");
+            renderTickets();
+        });
+
+        /* =========================================================
+           6. ABRAZO VIRTUAL (LLUVIA MASIVA DE CORAZONES)
+           ========================================================= */
+        hugBtn.addEventListener("click", () => {
+            secretMsg.classList.remove("hidden");
+            burstConfetti(80);
+            const emojis = ["💖", "🤍", "❤️", "✨", "🍫", "🎄", "💝"];
+            for (let i = 0; i < 36; i++) {
+                const heart = document.createElement("span");
+                heart.className = "hug-heart";
+                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                heart.style.left = `${Math.random() * 96}vw`;
+                heart.style.fontSize = `${18 + Math.random() * 20}px`;
+                heart.style.animationDuration = `${2.2 + Math.random() * 2.2}s`;
+                heart.style.animationDelay = `${Math.random() * 0.7}s`;
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 4800);
+            }
+        });
+
+        /* =========================================================
+           7. CANVAS DE FONDO: NIEVE SUAVE Y CORAZONES TRANSLÚCIDOS
+           ========================================================= */
+        const bgCanvas = document.getElementById("bg-canvas");
+        const bgCtx = bgCanvas.getContext("2d");
+        let bgParticles = [];
+
+        function resizeCanvases() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            bgCanvas.width = w;
+            bgCanvas.height = h;
+            fxCanvas.width = w;
+            fxCanvas.height = h;
+        }
+
+        function initBgParticles() {
+            bgParticles = [];
+            const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+            for (let i = 0; i < count; i++) {
+                const isHeart = Math.random() < 0.24;
+                bgParticles.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    r: isHeart ? 5 + Math.random() * 5 : 2 + Math.random() * 3.5,
+                    vy: isHeart ? -(0.35 + Math.random() * 0.45) : (0.45 + Math.random() * 0.65),
+                    vx: (Math.random() - 0.5) * 0.4,
+                    alpha: isHeart ? 0.16 + Math.random() * 0.14 : 0.45 + Math.random() * 0.35,
+                    isHeart,
+                    color: isHeart
+                        ? "#C84B59"
+                        : (Math.random() < 0.3 ? "#D4A373" : "#FFFFFF"),
+                    sway: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawHeart(ctx, x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size / 4);
+            ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + size / 4);
+            ctx.bezierCurveTo(x - size / 2, y + size / 2, x, y + size * 0.75, x, y + size);
+            ctx.bezierCurveTo(x, y + size * 0.75, x + size / 2, y + size / 2, x + size / 2, y + size / 4);
+            ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + size / 4);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            bgParticles.forEach((p) => {
+                p.sway += 0.015;
+                p.y += p.vy;
+                p.x += p.vx + Math.sin(p.sway) * 0.25;
+
+                if (!p.isHeart && p.y > bgCanvas.height + 10) {
+                    p.y = -10;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+                if (p.isHeart && p.y < -20) {
+                    p.y = bgCanvas.height + 20;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+
+                bgCtx.save();
+                bgCtx.globalAlpha = p.alpha;
+                bgCtx.fillStyle = p.color;
+                if (p.isHeart) {
+                    drawHeart(bgCtx, p.x, p.y, p.r * 1.4);
+                } else {
+                    bgCtx.beginPath();
+                    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    bgCtx.fill();
+                }
+                bgCtx.restore();
+            });
+
+            requestAnimationFrame(animateBg);
+        }
+
+        /* =========================================================
+           8. CANVAS DE CONFETI (Corazones, estrellas doradas y nieve)
+           ========================================================= */
+        const fxCanvas = document.getElementById("fx-canvas");
+        const fxCtx = fxCanvas.getContext("2d");
+        let confetti = [];
+
+        function burstConfetti(amount = 50) {
+            const colors = ["#C84B59", "#6D8B74", "#D4A373", "#EED6B5", "#FFFFFF", "#F2A1A8"];
+            const shapes = ["heart", "circle", "rect"];
+            const originX = fxCanvas.width / 2;
+            const originY = fxCanvas.height * 0.42;
+
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 3 + Math.random() * 8;
+                confetti.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 3.5,
+                    gravity: 0.16,
+                    size: 5 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    shape: shapes[Math.floor(Math.random() * shapes.length)],
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.25,
+                    life: 1
+                });
+            }
+        }
+
+        function animateFx() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += c.gravity;
+                c.rot += c.vrot;
+                c.life -= 0.012;
+
+                if (c.life <= 0 || c.y > fxCanvas.height + 20) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+
+                fxCtx.save();
+                fxCtx.globalAlpha = Math.max(0, c.life);
+                fxCtx.translate(c.x, c.y);
+                fxCtx.rotate(c.rot);
+                fxCtx.fillStyle = c.color;
+
+                if (c.shape === "heart") {
+                    drawHeart(fxCtx, 0, -c.size / 2, c.size * 1.15);
+                } else if (c.shape === "circle") {
+                    fxCtx.beginPath();
+                    fxCtx.arc(0, 0, c.size / 2, 0, Math.PI * 2);
+                    fxCtx.fill();
+                } else {
+                    fxCtx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65);
+                }
+
+                fxCtx.restore();
+            }
+
+            requestAnimationFrame(animateFx);
+        }
+
+        window.addEventListener("resize", () => {
+            resizeCanvases();
+            initBgParticles();
+        });
+
+        window.onload = function () {
+            resizeCanvases();
+            initBgParticles();
+            animateBg();
+            animateFx();
+        };
+    </script>
+</body>
+</html>
